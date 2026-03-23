@@ -23,12 +23,11 @@
       <!--
         小程序差异点：
         - Vue：v-for="item in list" :key="item.id"
-        - 微信小程序模板：wx:for="{{list}}"、通过 {{item.xxx}} 取值
+        - 微信小程序模板：wx:for="{{list}}"、通过 {{item.xxx}} 取值（注意：在 uni-app Vue3 运行时里可能无法建立 item 作用域，容易触发运行时报错）
       -->
-      <view
-        v-if="checkins.length"
-      >
-        <view class="card" wx:for="{{ checkins }}" wx:key="id">
+      <view v-if="checkins.length">
+        <!-- 兼容：用 Vue v-for 确保 item 在渲染作用域中定义 -->
+        <view v-for="item in checkins" :key="item.id" class="card">
           <view class="card-row">
             <text class="card-name">{{ item.nickname }}</text>
             <text class="card-time">{{ item.time }}</text>
@@ -59,6 +58,9 @@
     <!-- 底部：添加打卡按钮（点击弹出输入框） -->
     <view class="bottom">
       <button class="add-btn" type="primary" @click="onAddCheckin">添加打卡</button>
+      <button class="manage-btn" type="default" @click="goToFileManager">
+        进入文件管理
+      </button>
     </view>
   </view>
 </template>
@@ -131,6 +133,12 @@ const onAddCheckin = () => {
 
       checkins.value.unshift(newItem)
     },
+  })
+}
+
+const goToFileManager = () => {
+  uni.navigateTo({
+    url: '/pages/file-manager/file-manager',
   })
 }
 </script>
@@ -233,9 +241,17 @@ const onAddCheckin = () => {
 
 .bottom {
   padding-top: 18rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
 }
 
 .add-btn {
+  width: 100%;
+  border-radius: 18rpx;
+}
+
+.manage-btn {
   width: 100%;
   border-radius: 18rpx;
 }
